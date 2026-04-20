@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Radar — 设计灵感导航</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e11;
+    --surface: #17171c;
+    --surface-hover: #1f1f26;
+    --border: #2a2a33;
+    --text: #e8e6e1;
+    --text-dim: #8a8a95;
+    --accent: #c4704a;
+    --accent-glow: rgba(196, 112, 74, 0.15);
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* — Grain overlay — */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* — Ambient gradient — */
+  .ambient {
+    position: fixed;
+    top: -30%;
+    right: -20%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(196,112,74,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ambient-2 {
+    position: fixed;
+    bottom: -30%;
+    left: -15%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(106,155,204,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* — Layout — */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 24px 60px;
+  }
+
+  /* — Header — */
+  .header {
+    margin-bottom: 64px;
+  }
+  .header .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .header .label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .header h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .header h1 span {
+    color: var(--text-dim);
+  }
+  .header p {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* — Keyboard hints — */
+  .kbd-hint {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  /* — Card grid — */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  /* — Card — */
+  .card {
+    background: var(--surface);
+    padding: 36px 32px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 24px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.25s cubic-bezier(0.16,1,0.3,1);
+    position: relative;
+  }
+  .card:hover {
+    background: var(--surface-hover);
+  }
+  .card:hover .arrow {
+    transform: translate(3px, -3px);
+    opacity: 1;
+  }
+  .card:hover .card-icon {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow);
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    z-index: 2;
+  }
+
+  /* Icon */
+  .card-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    flex-shrink: 0;
+  }
+
+  /* Color coding per card */
+  .card:nth-child(1) .card-icon { background: linear-gradient(135deg, #2a1f3d, #3d2b5a); color: #b794f4; }
+  .card:nth-child(2) .card-icon { background: linear-gradient(135deg, #1f2d3d, #2b4a5a); color: #7ec8e3; }
+  .card:nth-child(3) .card-icon { background: linear-gradient(135deg, #3d2a1f, #5a3d2b); color: #f4b794; }
+  .card:nth-child(4) .card-icon { background: linear-gradient(135deg, #1f3d2a, #2b5a3d); color: #94f4b7; }
+  .card:nth-child(5) .card-icon { background: linear-gradient(135deg, #3d1f2a, #5a2b3d); color: #f494b7; }
+
+  /* Content */
+  .card-content h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .card-content .desc {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .card-content .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  /* Arrow */
+  .card-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .shortcut {
+    font-size: 12px;
+    color: var(--text-dim);
+    opacity: 0.5;
+  }
+  .arrow {
+    width: 20px;
+    height: 20px;
+    opacity: 0.4;
+    transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+    color: var(--text);
+  }
+
+  /* — Footer — */
+  .footer {
+    margin-top: 48px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    opacity: 0.5;
+  }
+
+  /* — Responsive — */
+  @media (max-width: 640px) {
+    .container { padding: 48px 16px 40px; }
+    .card {
+      grid-template-columns: 44px 1fr auto;
+      padding: 24px 20px;
+      gap: 16px;
+    }
+    .card-icon { width: 44px; height: 44px; font-size: 17px; border-radius: 12px; }
+    .card-content h2 { font-size: 17px; }
+    .shortcut { display: none; }
+    .kbd-hint { display: none; }
+  }
+
+  /* — Motion: respect preference — */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* — Entry animation — */
+  .card {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .card:nth-child(1) { animation-delay: 0.08s; }
+  .card:nth-child(2) { animation-delay: 0.14s; }
+  .card:nth-child(3) { animation-delay: 0.20s; }
+  .card:nth-child(4) { animation-delay: 0.26s; }
+  .card:nth-child(5) { animation-delay: 0.32s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ambient-2"></div>
+
+<div class="container">
+  <header class="header">
+    <div class="label"><span class="dot"></span>Design Radar</div>
+    <h1>设计灵感<span>，触手可及</span></h1>
+    <p>聚合顶级 SaaS 与落地页设计灵感站点，快速获取最新的网页设计参考。</p>
+    <div class="kbd-hint">
+      快捷键 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd> 直达对应站点
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <a class="card" href="https://saaspo.com/" target="_blank" rel="noopener">
+      <div class="card-icon">SP</div>
+      <div class="card-content">
+        <h2>Saaspo</h2>
+        <div class="desc">精选 2970+ SaaS 页面与 709 个功能区块，按页面类型筛选设计参考</div>
+        <div class="tags">
+          <span class="tag">SaaS</span>
+          <span class="tag">页面区块</span>
+          <span class="tag">OG 图片</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="shortcut"><kbd>1</kbd></span>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 15L15 5M15 5H8M15 5v7"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="https://saaslandingpage.com/" target="_blank" rel="noopener">
+      <div class="card-icon">SL</div>
+      <div class="card-content">
+        <h2>SaaS Landing Page</h2>
+        <div class="desc">920+ 顶级 SaaS 落地页示例，按功能模块分类：定价、特性、FAQ、评价</div>
+        <div class="tags">
+          <span class="tag">Landing Page</span>
+          <span class="tag">模块分类</span>
+          <span class="tag">SaaS</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="shortcut"><kbd>2</kbd></span>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 15L15 5M15 5H8M15 5v7"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="https://www.lapa.ninja/" target="_blank" rel="noopener">
+      <div class="card-icon">LN</div>
+      <div class="card-content">
+        <h2>Lapa Ninja</h2>
+        <div class="desc">7300+ 落地页设计与 15000+ 全页截图，2015 年运营至今的老牌灵感库</div>
+        <div class="tags">
+          <span class="tag">Landing Page</span>
+          <span class="tag">全页截图</span>
+          <span class="tag">模板</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="shortcut"><kbd>3</kbd></span>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 15L15 5M15 5H8M15 5v7"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="https://land-book.com/" target="_blank" rel="noopener">
+      <div class="card-icon">LB</div>
+      <div class="card-content">
+        <h2>Land-book</h2>
+        <div class="desc">人工精选网页设计画廊，支持行业、风格、排版、配色、平台多维筛选</div>
+        <div class="tags">
+          <span class="tag">多维筛选</span>
+          <span class="tag">风格标签</span>
+          <span class="tag">每日更新</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="shortcut"><kbd>4</kbd></span>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 15L15 5M15 5H8M15 5v7"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="https://onepagelove.com/" target="_blank" rel="noopener">
+      <div class="card-icon">OP</div>
+      <div class="card-content">
+        <h2>One Page Love</h2>
+        <div class="desc">始于 2008，8957 个单页网站案例与 5873 个页面区块参考</div>
+        <div class="tags">
+          <span class="tag">One Page</span>
+          <span class="tag">区块参考</span>
+          <span class="tag">自 2008</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <span class="shortcut"><kbd>5</kbd></span>
+        <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 15L15 5M15 5H8M15 5v7"/></svg>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="footer">Design Radar · 按 ESC 返回顶部</div>
+</div>
+
+<script>
+  // Keyboard shortcuts: 1–5 to open sites, ESC to scroll top
+  const urls = [
+    'https://saaspo.com/',
+    'https://saaslandingpage.com/',
+    'https://www.lapa.ninja/',
+    'https://land-book.com/',
+    'https://onepagelove.com/'
+  ];
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    const n = parseInt(e.key);
+    if (n >= 1 && n <= 5) {
+      window.open(urls[n - 1], '_blank', 'noopener');
+    }
+    if (e.key === 'Escape') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+</script>
+
+</body>
+</html>
